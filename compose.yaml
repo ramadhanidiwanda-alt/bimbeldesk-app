@@ -1,0 +1,110 @@
+# Run your own BimbelDesk:
+#
+#   docker compose up -d
+#   docker compose logs api        # shows the address and your invite code
+#
+# Nothing needs configuring for a first try. Settings go in a file named .env next to this one; every
+# value is explained in docs/self-hosting.md. (deploy/compose.yaml is our own hosted service, not this.)
+name: bimbeldesk-selfhost
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile
+  image: bimbeldesk-selfhost:latest
+  restart: unless-stopped
+  init: true
+  volumes: ["secrets:/data"]
+  environment: &env
+    SELF_HOST: "true"
+    # The database is reachable only by these containers; no port is published for it.
+    DATABASE_URL: postgres://bimbeldesk:${POSTGRES_PASSWORD:-bimbeldesk}@postgres:5432/bimbeldesk
+    PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:${APP_PORT:-3200}}
+    TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+    COOKIE_SECURE: ${COOKIE_SECURE:-}
+    # Generated on the first start when empty, and kept in the "secrets" volume.
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+    SECRETS_KEY: ${SECRETS_KEY:-}
+    SIGNUP_INVITE_CODE: ${SIGNUP_INVITE_CODE:-}
+    SIGNUP_CLOSED: ${SIGNUP_CLOSED:-false}
+    SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-}
+    # Automatic WhatsApp (optional): also set COMPOSE_PROFILES=whatsapp and GOWA_PASSWORD.
+    WHATSAPP_ENABLED: ${WHATSAPP_ENABLED:-false}
+    GOWA_BASE_URL: http://gowa:3000
+    GOWA_USERNAME: bimbeldesk
+    GOWA_PASSWORD: ${GOWA_PASSWORD:-}
+    GOWA_TIMEOUT_MS: "10000"
+    # Everything below is optional and off when empty.
+    LLM_BASE_URL: ${LLM_BASE_URL:-}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-}
+    LLM_MODEL_SOAL: ${LLM_MODEL_SOAL:-}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+    TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+    R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+    R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+    R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+    R2_BUCKET_MEDIA: ${R2_BUCKET_MEDIA:-}
+  networks: [app]
+
+services:
+  api:
+    <<: *app
+    environment:
+      <<: *env
+      API_HOST: 0.0.0.0
+      API_PORT: "3200"
+    ports:
+      # Only this computer can open it. Other devices: set BIND=0.0.0.0 and PUBLIC_APP_URL together.
+      - "${BIND:-127.0.0.1}:${APP_PORT:-3200}:3200"
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3200/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  # Sends messages and writes the monthly reports.
+  worker:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "apps/worker/src/main.ts"]
+    # A message or webhook on its way is finished first (each at most about 10 seconds, plus the round's tail).
+    stop_grace_period: 40s
+    depends_on:
+      api: {condition: service_healthy}
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bimbeldesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bimbeldesk}
+      POSTGRES_DB: bimbeldesk
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bimbeldesk -d bimbeldesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [app]
+
+  # WhatsApp gateway (unofficial, WhatsApp Web): read the warning in docs/self-hosting.md first.
+  gowa:
+    profiles: [whatsapp]
+    image: aldinokemal2104/go-whatsapp-web-multidevice@sha256:8169b5ae308ef44bebd1c19ca869049e9862512a9e3cc0b451eedc76e43ad62e
+    restart: unless-stopped
+    command: [rest, "--basic-auth=bimbeldesk:${GOWA_PASSWORD:-}", --mcp-enabled=false, --auto-download-media=false, --auto-mark-read=false, --os=BimbelDesk]
+    volumes: ["gowa:/app/storages"]
+    networks: [app]
+
+volumes:
+  pgdata:
+  secrets:
+  gowa:
+
+networks:
+  app:

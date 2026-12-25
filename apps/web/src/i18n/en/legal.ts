@@ -1,0 +1,50 @@
+// Privacy policy and terms of use. Text with an inline placeholder or link is split into [before, after] pieces.
+export const legal = {
+  placeholder: { usaha: '[business name and address, filled in by the owner]', kontak: '[owner contact, filled in by the owner]' },
+  bahasaCatatan: 'The parent page and messages to parents can use a different language from the app. Each institution chooses the language its parents see, and a parent can switch it on their own device.',
+  privasi: {
+    judulHalaman: 'Privacy policy', judul: 'Privacy policy', ket: 'Applies to the BimbelDesk app. Written in everyday language so it is easy to read.',
+    siapa: { h: 'Who manages the data', p: ['This app is run by ', ', referred to as "we". You (the private tutor or centre owner) manage the student data of your institution. We store it and keep it secure for you.'] },
+    data: {
+      h: 'What data we store',
+      li: [
+        'Your account: name, email, password (stored in a scrambled form that cannot be read), WhatsApp number if you add one.',
+        'Students and parents: student name, parent name, parent WhatsApp number, the package they follow.',
+        'Class activity: schedule, attendance, session notes, and monthly reports.',
+        'Money: invoices, payments you record, and photos of proof of payment if you upload them. If you switch on online payment: the order number, amount, method and status Midtrans reports, and your Midtrans keys in encrypted form.',
+        'WhatsApp messages: the content and status of messages sent through this app.',
+      ],
+      p: 'Student data is data about children. We do not ask for data that is not needed, such as home addresses or ID numbers.',
+    },
+    untuk: { h: 'What the data is used for', p: 'Only to run the service you asked for: recording attendance, calculating invoices, producing receipts and reports, and sending messages to parents. The legal basis is performing our agreement with you, in line with Indonesia\'s Personal Data Protection Law (UU PDP). We do not sell data and do not use it for advertising.' },
+    wa: { h: 'WhatsApp', p: 'Messages to parents are sent from your institution\'s own WhatsApp number, through an unofficial gateway (not the official WhatsApp Business API). This means WhatsApp may restrict or block that number. We keep the sending speed reasonable, but we cannot guarantee your number is safe. We recommend using a number dedicated to the institution and only messaging parents who have agreed to be contacted.' },
+    ai: { h: 'AI features', p: 'When you use an AI feature, we send the text it needs to the company that runs the AI model. To write tryout questions, that is question text and topics, with no student data. For the paragraph in a monthly report, it is the student\'s first name, level, attendance, topics, scores and session notes, after removing phone numbers and email addresses. Normally this goes to the AI provider we use. If the owner has stored the institution\'s own AI key, it goes to the company the owner chose instead (OpenAI, Anthropic, OpenRouter or Satupod), under the owner\'s own agreement with that company. We store that key encrypted, use it only for these features, and delete it when the owner removes it.' },
+    bayar: { h: 'Payments', p: 'We never hold tuition money. Parents pay you directly and you mark it as paid, or, if you connect your own Midtrans account, they pay online and the money goes straight to that account. The parent then pays on a Midtrans page, under Midtrans\' own privacy policy. We send Midtrans the invoice number and the amount, not the names of students or parents. We never see or store card or bank account numbers.' },
+    portal: { h: 'Parent page', p: 'Parents can open a personal link to see their child\'s attendance, invoices, and receipts. Anyone who holds that link can see its contents, so send it only to the parent concerned. You can change the link if needed.' },
+    simpan: { h: 'How long data is kept', p: 'For as long as your account is active. Demo accounts are deleted automatically after 24 hours. If you ask for deletion, the data is removed from our systems, except what we are required by law to keep.' },
+    hak: { h: 'Your rights', p: ['You can ask for a copy of the data, a correction, or deletion of your institution\'s data and the parent and student data in it. Send your request by email or WhatsApp to ', '. We aim to reply within 14 days.'] },
+    aman: { h: 'Security', p: 'Connections use HTTPS. Each institution can only see its own data. Even so, no system is completely free of risk. If a breach involving your data happens, we will tell you as soon as possible.' },
+    ubah: { h: 'Changes', p: ['If this policy changes, we will let you know in the app. See also the ', '.'], tautan: 'Terms of use' },
+  },
+  syarat: {
+    judulHalaman: 'Terms of use', judul: 'Terms of use', ket: 'The rules for using BimbelDesk, written as simply as possible.',
+    penyedia: { h: 'Service provider', p: ['This service is provided by ', ', referred to as "we".'] },
+    sediakan: { h: 'What we provide', p: 'Administration tools for private tutors and tutoring centres: schedule, attendance, invoices, receipts, reports, and WhatsApp messages to parents. The app is still being developed, so features may change.' },
+    tanggungJawab: {
+      h: 'Your responsibilities',
+      li: [
+        'Enter data correctly and keep your password secret.',
+        'Make sure parents agree to be contacted on WhatsApp and to have their data recorded in this app.',
+        'Check invoices, attendance, and messages before they are sent. You are responsible for their content.',
+        'Do not use the app for spam, fraud, or anything that breaks the law.',
+      ],
+    },
+    bayar: { h: 'Payments', p: 'We never receive or hold payments from parents. They are received directly by you, or by your own Midtrans account if you connect one. A manual payment is recorded by you; an online payment is recorded when Midtrans confirms it. Your agreement with Midtrans, its fees, refunds and disputes are between you, Midtrans and the parent. Check the "Needs review" list for online payments that do not fit an invoice. We are not responsible for any difference between the records in the app and the money actually received.' },
+    wa: { h: 'WhatsApp and its risks', p: 'Messages are sent from your institution\'s WhatsApp number through an unofficial gateway. WhatsApp may restrict or block a number used this way. You bear that risk. We do not guarantee that messages always arrive, and we do not resend messages whose status is uncertain, so that parents do not receive duplicates.' },
+    tersedia: { h: 'Availability', p: 'We try to keep the service running at all times, but there may be outages or maintenance. Keep your own copy of important records. You can ask for a copy of your data at any time.' },
+    henti: { h: 'Ending the service', p: 'You may stop at any time and ask for your data to be deleted. We may close accounts that break these terms after telling you.' },
+    batas: { h: 'Limit of liability', p: 'The service is provided as it is. To the extent the law allows, we are not liable for indirect losses, such as a blocked WhatsApp number or a parent who did not receive a message.' },
+    pribadi: { h: 'Personal data', p: ['How we handle data is explained in the ', '.'], tautan: 'Privacy policy' },
+    kontak: { h: 'Contact', p: ['Questions or requests: ', '.'] },
+  },
+};

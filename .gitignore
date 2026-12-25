@@ -1,0 +1,59 @@
+node_modules/
+dist/
+coverage/
+
+# Secrets. .env.example is the template that documents the names; everything
+# else matching these patterns is a real credential on someone's machine.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+# Blunt catch-alls for credential DATA dropped into the tree by hand. Scoped to
+# data formats deliberately: source and config files are routinely named after
+# the secrets they handle -- .github/workflows/secret-scan.yml is exactly that --
+# and an unscoped *secret* silently stops tracking them. Gitleaks in CI is the
+# real net; this only keeps an obvious accident out of the index.
+*secret*.json
+*secret*.txt
+*secret*.env
+*token*.json
+*token*.txt
+*token*.env
+service-account*.json
+!*example*
+!*template*
+
+# Database dumps contain customer data and must never be committed.
+backups/
+*.dump
+*.tar
+*.sql.gz
+
+# Local state and ad-hoc output that belongs to a machine, not to the project.
+*.log
+logs/
+test-results/
+output/
+.playwright-cli/
+*.local
+*.bak
+*.backup
+*.backup-*
+
+# Per-user tooling config.
+.codegraph/
+.claude/
+.codex/
+.mcp.json
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+.DS_Store
+.hallmark/
+
+# The owner's own notes (production, research): on this machine only, never in the public repository.
+private/
+AGENTS.local.md

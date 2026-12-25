@@ -1,0 +1,46 @@
+# actionlint catches workflow mistakes no YAML parser sees: bad expressions, wrong contexts,
+# unknown runner labels.
+name: workflow lint
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/**']
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths: ['.github/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-lint-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      # A released binary verified by checksum rather than a third-party action.
+      - name: Install actionlint
+        run: |
+          set -euo pipefail
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          url="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          workdir="$(mktemp -d)"
+          curl --fail --silent --show-error --location --retry 3 --output "$workdir/$archive" "$url"
+          echo "${ACTIONLINT_SHA256}  $workdir/$archive" | sha256sum --check --strict
+          tar -xzf "$workdir/$archive" -C "$workdir" actionlint
+          echo "ACTIONLINT_BIN=$workdir/actionlint" >> "$GITHUB_ENV"
+      - name: Lint every workflow
+        run: |
+          "$ACTIONLINT_BIN" -version
+          "$ACTIONLINT_BIN"

@@ -1,0 +1,51 @@
+// Parent portal: shown to parents on their own phones. Short, plain wording.
+export const portal = {
+  judulHalaman: 'Parent page',
+  kop: { label: 'Parent page', lembagaBawaan: 'Classes' },
+  sapaan: { halo: 'Hello, ', akhir: '. This page is just for you, please do not share it.' },
+  galat: {
+    tidakBerlaku: 'This link is no longer valid', tidakBerlakuKet: 'The link may have been replaced. Ask your tutor for a new one.',
+    terlaluSering: 'Opened too many times, please try again in a few minutes.',
+    lain: "The page can't be opened right now. Please try again shortly.",
+    offline: "Can't connect. Check your internet connection, then try again.",
+  },
+  belumAdaMurid: { judul: 'No students yet', ket: 'No student is linked to this page yet. Ask your tutor.' },
+  paket: {
+    spp: 'Monthly tuition', sisaAwal: '', dari: 'of', pertemuan: 'sessions left', labelSisa: 'Sessions left',
+    berlakuSampai: 'Valid until ', perpanjangDikirim: 'Renewal request sent.', pengajarHubungi: 'The tutor will contact you.',
+    mintaJudul: 'Ask to renew the package?', mintaPesan: 'The tutor will contact you. Payment is still a normal bank transfer.',
+    mintaYa: 'Yes, ask to renew', mintaTidak: 'Not now', minta: 'Ask to renew',
+    kosong: 'No package or tuition yet.',
+  },
+  jadwal: { judul: 'Next 2 weeks', kosong: 'No sessions in the next 2 weeks.', pukul: (tanggal: string, jam: string) => `${tanggal}, at ${jam}`, libur: 'Off' },
+  riwayat: { judul: 'Recent sessions', kosong: 'No sessions recorded yet.' },
+  laporanDaftar: { judul: 'Progress reports', lihat: 'View', item: (bulan: string) => `${bulan} report` },
+  tryout: {
+    judul: 'Tryout results', nilai: 'Score', dari100: 'out of 100',
+    peringkat: (p: number, n: number) => `Rank ${p} of ${n}`, selesai: (tanggal: string) => `Taken ${tanggal}`,
+  },
+  tagihan: {
+    judul: 'Invoices', kosong: 'No unpaid invoices.', jatuhTempo: ', due ', caraBayar: 'How to pay',
+    caraBayarKet: 'Transfer to the account given by your tutor. Once recorded, the receipt is sent on WhatsApp.', lunas: 'Paid',
+    hargaAwal: 'Price', jenisDiskon: { saudara: 'Sibling discount', promo: 'Promo', beasiswa: 'Scholarship', lain: 'Discount' } as Record<string, string>,
+    cicilan: 'Instalments', cicilanKe: (n: number) => `Instalment ${n}`, jatuhTempoPendek: 'due ',
+  },
+  kuitansi: { judul: 'Receipts', kosong: 'No payments recorded yet.', pembayaran: 'Payment', dibayar: 'Paid ' },
+  diperbarui: 'Updated ',
+  laporan: {
+    judulHalaman: (bulan: string) => `${bulan} report`, judul: (bulan: string) => `${bulan} report`, belajar: 'Learning report',
+    evaluasi: 'Evaluation', kehadiran: 'Attendance', kehadiranBulan: (bulan: string) => `Attendance in ${bulan}`,
+    hadir: 'Present', izin: 'Excused', sakit: 'Sick', tidakDatang: 'Absent', belumAda: 'No sessions recorded yet.', semua: 'All sessions: ',
+    pertemuan: 'Sessions', pertemuanBulan: (bulan: string) => `Sessions in ${bulan}`, belumAdaBulan: 'No sessions this month.',
+    hasil: { paham: 'Understood', perlu_latihan: 'Needs practice', belum: 'Not yet' } as Record<string, string>,
+    disetujui: 'Approved ', cetak: 'Print this page',
+  },
+  kuitansiHalaman: {
+    judulHalaman: (nomor: string) => `Receipt ${nomor}`, judul: 'Receipt', label: (nomor: string) => `Receipt ${nomor}`,
+    lunas: 'Paid', dibatalkan: 'Cancelled', dibatalkanPada: 'This payment was cancelled on ', tidakBerlaku: '. This receipt is not valid.',
+    jumlahDibayar: 'Amount paid', nomor: 'Number', tanggalBayar: 'Payment date', murid: 'Student', untuk: 'For',
+    totalDibayar: 'Total paid so far', sisaTagihan: 'Remaining balance', cetak: 'Print receipt', bagikan: 'Share', disalin: 'Link copied',
+    salinTeks: 'Copy this text',
+    teksBagikan: (nomor: string, lembaga: string, deskripsi: string, jumlah: string, tanggal: string) => `Receipt ${nomor} from ${lembaga}: ${deskripsi}, ${jumlah}, paid on ${tanggal}.`,
+  },
+};

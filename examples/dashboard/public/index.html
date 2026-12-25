@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today at the tutoring centre</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Today</h1>
+        <p id="date"></p>
+      </div>
+      <button id="refresh" type="button">Refresh</button>
+    </header>
+    <p id="status" role="status"></p>
+    <div class="layout">
+      <section class="sessions" aria-labelledby="h-sessions"><h2 id="h-sessions">Sessions</h2><div id="sessions"></div></section>
+      <section class="invoices" aria-labelledby="h-invoices"><h2 id="h-invoices">Unpaid invoices</h2><div id="invoices"></div></section>
+      <section aria-labelledby="h-attendance"><h2 id="h-attendance">Latest attendance</h2><div id="attendance"></div></section>
+      <section aria-labelledby="h-students"><h2 id="h-students">Active students</h2><div id="students"></div></section>
+    </div>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

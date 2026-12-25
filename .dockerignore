@@ -1,0 +1,28 @@
+.git
+node_modules
+apps/web/node_modules
+apps/web/dist
+test-results
+playwright-report
+docs
+e2e
+tests
+.claude
+.hallmark
+.codegraph
+.env
+.env.*
+!.env.example
+deploy/.env
+*.log
+
+# Backups hold customer data and secrets.
+backups
+*.dump
+*.tar
+
+# Self-hosting files are not needed inside the image, and private notes must never be in it.
+compose.yaml
+private
+AGENTS.local.md
+examples

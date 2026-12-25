@@ -1,0 +1,26 @@
+import type { Kamus } from '../en';
+
+export const bankSiap: Kamus['bankSiap'] = {
+  tombol: 'Soal siap pakai',
+  judul: 'Bank soal siap pakai',
+  ket: 'Contoh soal asli lengkap dengan kunci dan pembahasan, per jenjang dan mapel. Salin soal yang dibutuhkan ke bank soal sendiri, lalu ubah sesuai kebutuhan.',
+  ketTryout: 'Contoh soal lengkap dengan kunci dan pembahasan. Soal yang ditambahkan juga tersimpan di bank soal Anda.',
+  tabSaya: 'Bank saya',
+  tabSiap: 'Siap pakai',
+  jenjang: 'Jenjang',
+  mapel: 'Mapel',
+  topik: 'Topik',
+  cari: 'Cari teks soal',
+  semua: 'Semua',
+  diBank: 'Sudah di bank',
+  pilihSoal: (n: number) => `Pilih soal ${n}`,
+  pilihSemua: 'Pilih semua yang tampil',
+  dipilih: (n: number) => `${n} dipilih`,
+  salin: (n: number) => (n ? `Salin ${n} soal ke bank saya` : 'Salin ke bank saya'),
+  salinToast: (baru: number, ada: number) => `${baru} soal disalin ke bank${ada ? `, ${ada} sudah ada` : ''}`,
+  kosongCari: 'Tidak ada soal yang cocok dengan saringan.',
+  jumlah: (n: number) => `${n} soal`,
+  kunci: (huruf: string) => `Kunci ${huruf}`,
+  pembahasan: 'Pembahasan',
+  kosongAjak: 'Mulai dari soal siap pakai',
+};

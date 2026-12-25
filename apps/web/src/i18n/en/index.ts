@@ -1,0 +1,33 @@
+// English is the reference dictionary: its shape is the type every other language must satisfy.
+import { umum } from './umum';
+import { galat } from './galat';
+import { shell } from './shell';
+import { pola } from './pola';
+import { tugas } from './tugas';
+import { jadwal } from './jadwal';
+import { murid } from './murid';
+import { uang } from './uang';
+import { keuangan } from './keuangan';
+import { lainnya } from './lainnya';
+import { auth } from './auth';
+import { legal } from './legal';
+import { portal } from './portal';
+import { tryout } from './tryout';
+import { ujian } from './ujian';
+import { kenalan } from './kenalan';
+import { langganan } from './langganan';
+import { papan } from './papan';
+import { hadir } from './hadir';
+import { kartuHasil } from './kartuHasil';
+import { bankSiap } from './bankSiap';
+import { kegiatan } from './kegiatan';
+import { calon } from './calon';
+import { orangtua } from './orangtua';
+import { kendali } from './kendali';
+import { bayarOnline } from './bayarOnline';
+import { apiPublik } from './api-publik';
+import { kunciAi } from './kunciAi';
+import { nilai } from './nilai';
+
+export const en = { umum, galat, shell, pola, tugas, jadwal, murid, uang, keuangan, lainnya, auth, legal, portal, tryout, ujian, kenalan, langganan, papan, hadir, kartuHasil, bankSiap, kegiatan, calon, orangtua, kendali, bayarOnline, kunciAi, apiPublik, nilai };
+export type Kamus = typeof en;
