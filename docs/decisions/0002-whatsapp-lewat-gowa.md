@@ -1,6 +1,6 @@
 # 0002 — Automatic WhatsApp through GoWA, one device per institution
 
-Status: accepted, 9 December 2026 (owner decision). Technical details not yet measured.
+Status: accepted, 9 December 2026. Technical details not yet measured.
 
 ## Decision
 
@@ -9,11 +9,9 @@ are sent automatically through **GoWA** (WhatsApp Web multi-device, unofficial),
 using the **institution's own WhatsApp number**, connected by scanning a QR code. One
 GoWA instance serves many institutions via `X-Device-Id`.
 
-Not the official WhatsApp Business API: the per-message cost (about Rp400 including VAT for the
-utility category, as of Oct 2026, third-party source) does not fit a price of
-Rp35–99k/month, and this feature is the USP on every plan.
+Not the official WhatsApp Business API: its cost per message is too high for small tutoring centres.
 
-## Sending rules (inherited from Satupod 0007)
+## Sending rules
 
 | Outcome | Meaning | Action |
 |---|---|---|

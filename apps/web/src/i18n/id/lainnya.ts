@@ -220,7 +220,7 @@ export const lainnya: Kamus['lainnya'] = {
       kuota: { label: 'Aturan kuota', ket: 'Pilih keadaan yang mengurangi sisa pertemuan paket murid.' },
       laporan: { label: 'Laporan', ket: 'Atur apakah laporan bulanan dikirim tanpa menunggu Anda.' },
       tim: { label: 'Tim', ket: 'Pengajar dan admin yang bisa masuk ke lembaga ini.' },
-      kredit: { label: 'Kredit AI', ket: 'AI menulis soal tryout dan paragraf laporan. Beberapa pemakaian tiap bulan gratis; setelah itu memakai kredit.' },
+      kredit: { label: 'Kredit AI', ket: 'AI menulis soal tryout dan paragraf laporan. Jatah gratis dari paket Anda, bila ada, dipakai dulu; setelah itu memakai kredit.' },
       paket: { label: 'Paket', ket: 'Paket melekat pada akun pemilik Anda dan berlaku untuk semua lembaga milik Anda.' },
     },
     adaPerubahan: 'Ada perubahan yang belum disimpan.', batal: 'Batal', simpanPerubahan: 'Simpan perubahan', simpan: 'Simpan',

@@ -1,6 +1,6 @@
 /*
- * GoWA spike (Phase 0). Run by the owner against a TEST GoWA instance — not
- * an instance carrying the Cuan Management number or a personal number.
+ * GoWA spike (Phase 0). Run it against a TEST GoWA instance, not one that
+ * carries a real number.
  *
  *   GOWA_BASE_URL=... GOWA_USERNAME=... GOWA_PASSWORD=... \
  *   npm run spike:gowa -- status spike-1
@@ -9,7 +9,7 @@
  *   npm run spike:gowa -- kirim  spike-1 0800000000 "nomor palsu"   # note the response
  *   npm run spike:gowa -- logout spike-1
  *
- * To record in docs/decisions/0002 (section "Harus diverifikasi"):
+ * What to look at:
  *   1. the actual shape of the status/login/send responses (the script prints them raw),
  *   2. the response for an unregistered number and for a session that has logged out,
  *   3. RAM/CPU of the container with 1, 3, and 10 devices signed in (`docker stats`).

@@ -1,14 +1,14 @@
 # 0005 — Better Auth for sessions, plus sign-in with Google
 
-Status: accepted, 10 December 2026, by the owner. Replaces "Our own auth, no Better Auth" in
+Status: accepted, 10 December 2026, replaces "Our own auth, no Better Auth" in
 [0003](0003-fakta-append-only-dan-stack.md) §3. Everything else in 0003 stands.
 
 ## Problem
 
-Owners want to sign up and sign in with their Google account, the way Satupod does. Writing the
+Owners want to sign up and sign in with their Google account. Writing the
 OAuth part ourselves (state, PKCE, nonce, id token checks, account linking) is the kind of
-security code a small team should not maintain by hand. The owner chose to move to Better Auth,
-the library Satupod already uses, over a thin OAuth client on top of our own sessions.
+security code a small team should not maintain by hand. We moved to Better Auth
+rather than a thin OAuth client on top of our own sessions.
 
 ## Decision
 
@@ -71,7 +71,7 @@ anyone's behalf. Only the Google account id, the email, the name and the picture
 
 - Migration `0015_better_auth.sql` moves every password hash to `akun_masuk` unchanged, and re-creates
   `sesi_login`. Old sessions kept only a hash of their token and cannot be carried over: **everyone
-  signs in again once** after the deploy. The owner accepted this.
+  signs in again once** after the deploy.
 - Better Auth stores the session token itself in `sesi_login.token`, not a hash of it as before. A
   database dump now holds live sessions for up to 30 days; backups are already treated as sensitive.
 - With an invite code, anyone with a Google account can create an account and a session; the code
@@ -83,7 +83,6 @@ anyone's behalf. Only the Google account id, the email, the name and the picture
 - Production needs `BETTER_AUTH_SECRET` (the api refuses to start without it). Changing it signs
   everyone out. `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are optional; without them the Google
   button is hidden and the routes answer 404.
-- The Google OAuth client lives in the Google Cloud project `bimbeldesk` (account of the owner),
-  with redirect URIs `https://app.bimbeldesk.com/api/auth/callback/google` and
-  `http://localhost:5173/api/auth/callback/google`. While its publishing status is "Testing", only
+- The Google OAuth client needs the redirect URIs `<public address>/api/auth/callback/google` and, for
+  development, `http://localhost:5173/api/auth/callback/google`. While its publishing status is "Testing", only
   listed test users can sign in with Google.

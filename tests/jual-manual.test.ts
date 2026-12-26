@@ -10,7 +10,7 @@ import { saldoKredit } from '../packages/modules/src/kredit.js';
 import { bacaKonfigurasiBilling } from '../apps/api/src/konfigurasi-billing.js';
 
 /*
- * Selling without Midtrans (owner, 10 December 2026): billing on with no Midtrans keys, manual orders
+ * Selling without Midtrans: billing on with no Midtrans keys, manual orders
  * with a reference code, the operator confirming them (tandai-dibayar) or granting plans directly,
  * and the Midtrans paths leaving manual orders alone.
  */

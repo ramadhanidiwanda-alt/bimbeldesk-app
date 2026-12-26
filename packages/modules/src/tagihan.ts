@@ -5,6 +5,8 @@ import { periodePattern,rentangPeriode,selisihHari,tanggalPattern,periodeDari,na
 import { AppError,notFound } from './errors.js';
 import { wajibPengelola,type Ctx } from './context.js';
 import { bahasaWaliLembaga } from './bahasa.js';
+import type { OpsiUnggah } from './gambar-soal.js';
+import { wajibMuatBerkas } from './hak.js';
 import { hariIniLembaga,pasangPenerbitTagihan } from './paket.js';
 import { catatPeristiwa } from './webhook.js';
 import { jenisTagihan,metodeBayar } from './kosakata-api.js';
@@ -410,7 +412,7 @@ function cekGambar(buf:Buffer):'image/jpeg'|'image/png'|'image/webp'|null {
   return null;
 }
 
-export async function unggahBukti(ctx:Ctx,pembayaranId:string,input:z.infer<typeof buktiInput>) {
+export async function unggahBukti(ctx:Ctx,pembayaranId:string,input:z.infer<typeof buktiInput>,opsi:OpsiUnggah={}) {
   wajibPengelola(ctx);
   const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(input.dataUrl);
   if(!m)throw new AppError(400,'BUKTI_BUKAN_GAMBAR');
@@ -424,6 +426,7 @@ export async function unggahBukti(ctx:Ctx,pembayaranId:string,input:z.infer<type
     if(ada.rows[0].batal)throw new AppError(409,'PEMBAYARAN_DIBATALKAN');
     const n=(await tx.query<{n:number}>('SELECT count(*)::int AS n FROM bukti_pembayaran WHERE pembayaran_id=$1',[pembayaranId])).rows[0]!.n;
     if(n>=5)throw new AppError(409,'BATAS_GANTI_BUKTI');
+    if(opsi.berbayar)await wajibMuatBerkas(tx,{lembagaId:ctx.lembagaId,demo:ctx.demo,now:ctx.now()},isi.length);
     await tx.query('INSERT INTO bukti_pembayaran(pembayaran_id,lembaga_id,mime,isi,diunggah_oleh,diunggah_pada) VALUES ($1,$2,$3,$4,$5,$6)',
       [pembayaranId,ctx.lembagaId,mime,isi,ctx.penggunaId,ctx.now()]);
     await tx.query(`INSERT INTO audit_log(lembaga_id,pengguna_id,aksi,data) VALUES ($1,$2,'pembayaran.bukti_diunggah',$3)`,

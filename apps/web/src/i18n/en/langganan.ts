@@ -1,5 +1,5 @@
 // Plans, checkout and the payment return page (/harga, /checkout/:produk, /checkout/selesai), the plan
-// banner, upgrade prompts and the plan section in Settings. Decision 0006, as set by the owner on 10 December 2026.
+// banner, upgrade prompts and the plan section in Settings. Decision 0006.
 interface Pesanan { produk: string; harga: string; lembaga: string; email: string; referensi: string }
 
 export const langganan = {
@@ -38,20 +38,23 @@ export const langganan = {
     aiGratis: 'AI tryout questions, free each month',
     aiHarian: 'AI tryout questions, daily limit',
     aiLaporan: 'AI report paragraphs',
+    penyimpanan: 'Storage for photos and images',
     logo: 'Your own logo on parent pages, receipts and reports',
   },
   nilai: {
     tanpaBatas: 'Unlimited',
     jumlah: (n: number) => n.toLocaleString('id-ID'),
+    ukuran: (b: number) => b >= 1024 ** 3 ? `${(b / 1024 ** 3).toLocaleString('en-US', { maximumFractionDigits: 1 })} GB` : `${Math.ceil(b / 1024 ** 2).toLocaleString('en-US')} MB`,
     pakaiKredit: 'With AI credit',
     termasuk: 'Included', tidakTermasuk: 'Not included',
   },
   timKet: 'The owner is not counted.',
+  penyimpananKet: 'Shared by all your institutions.',
   bonusKredit: (n: number) => `${n} bonus AI credits, once`,
   premiumJudul: 'Pro extras',
   segera: 'Coming soon',
   fiturSegera: {
-    logo: 'Your own logo on parent pages and receipts', penyimpanan: 'Big storage for question images', ekspor: 'Export your own data',
+    logo: 'Your own logo on parent pages and receipts', ekspor: 'Export your own data',
     dukungan: 'Priority WhatsApp support', domain: 'Your own domain', etalase: 'Your own storefront page',
   } as Record<string, string>,
   paketIni: 'Your current plan',
@@ -125,7 +128,8 @@ export const langganan = {
     sampai: (tgl: string) => `Paid until ${tgl}.`,
     tenggang: (tgl: string) => `Pro has ended. It keeps working until ${tgl}; renew before then to keep automatic WhatsApp.`,
     pemakaian: 'Usage in this institution',
-    muridAktif: 'Active students', tim: 'Admins and tutors', lembaga: 'Institutions you own',
+    muridAktif: 'Active students', tim: 'Admins and tutors', lembaga: 'Institutions you own', penyimpanan: 'Storage, all institutions',
+    dari: (n: string, batas: string) => `${n} of ${batas}`,
     dariBatas: (n: number, batas: number | null) => batas === null ? `${n.toLocaleString('id-ID')}` : `${n.toLocaleString('id-ID')} of ${batas.toLocaleString('id-ID')}`,
     tanpaBatas: 'no limit',
     waOtomatis: 'Automatic WhatsApp',

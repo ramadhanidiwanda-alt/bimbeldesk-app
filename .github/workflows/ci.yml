@@ -1,8 +1,5 @@
 # Typecheck and build first, then the backend suite and the Playwright end-to-end suite, each
-# against a throwaway PostgreSQL service container. Runs on vars.CI_RUNNER (ubuntu-latest if unset);
-# pull requests from forks always run on GitHub's machines. That is a default, not a protection: a fork
-# can edit this file in its pull request. So a public repository must have no self-hosted runner
-# registered at all (CONTRIBUTING.md, "Maintainers").
+# against a throwaway PostgreSQL service container.
 #
 # No repository secret is read: every credential below is a disposable CI value, and the suites
 # use fake WhatsApp and template-only reports, so nothing talks to an external provider.
@@ -26,7 +23,7 @@ concurrency:
 jobs:
   static:
     name: Typecheck and build
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,7 +43,7 @@ jobs:
   backend:
     name: Backend suite
     needs: static
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
       postgres:
@@ -75,7 +72,7 @@ jobs:
   e2e:
     name: End-to-end (Playwright)
     needs: static
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       postgres:

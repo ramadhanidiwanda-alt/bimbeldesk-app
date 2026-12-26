@@ -8,7 +8,7 @@ import { Brankas } from '../packages/modules/src/rahasia.js';
 import { ctxOf } from './helpers.js';
 
 /*
- * Tenant isolation guard (plan §1.2). Three claims, each tested against
+ * Tenant isolation guard. Three claims, each tested against
  * ALL routes registered on the server — new routes are picked up automatically:
  *   1. routes with an id answer 404 for an id owned by another institute, with a VALID body
  *      (so the 404 is not masked by a 400 validation error);

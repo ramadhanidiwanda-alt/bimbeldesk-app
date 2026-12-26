@@ -1,6 +1,6 @@
 # 0008 — A public API, and the institution's own AI key
 
-Status: accepted, 25 December 2026, by the owner.
+Status: accepted, 25 December 2026.
 
 ## Public API (`/api/v1`)
 

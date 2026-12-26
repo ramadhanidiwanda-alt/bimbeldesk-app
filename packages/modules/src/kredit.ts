@@ -6,7 +6,7 @@ import { wajibPengelola,type Ctx } from './context.js';
 import { paketEfektifLembaga } from './hak.js';
 
 /*
- * Credits for AI (decision 0006 §2).
+ * Credits for AI (decision 0006).
  *
  * - Free allowance: with billing on, the first BATAS_PAKET[plan].aiGratisBulanan tryout AI uses
  *   of each calendar month (in the institution's time zone) are free; the plan is the
@@ -34,7 +34,7 @@ import { paketEfektifLembaga } from './hak.js';
  */
 export type JenisAi='buat'|'rapikan'|'pembahasan'|'laporan'|'rapor';
 
-/** Credits per AI use. PLACEHOLDERS until the cost per call is measured (decision 0006, "Numbers still to measure"). */
+/** Credits per AI use. */
 export const BIAYA:Readonly<Record<JenisAi,number>>={buat:5,rapikan:3,pembahasan:1,laporan:1,rapor:1};
 /** Demo institutions: free AI uses per month (tryout, report paragraphs). They can never top up. */
 export const GRATIS_DEMO=5,GRATIS_LAPORAN_DEMO=10;

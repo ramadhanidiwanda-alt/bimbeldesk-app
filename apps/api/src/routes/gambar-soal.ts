@@ -4,8 +4,8 @@ import { uuid,type IdParams } from './params.js';
 
 /** Question images for staff (session). Students load them through the tryout link, see tryout.ts. */
 export function registerGambarSoalRoutes(api:Api) {
-  const {app}=api;
-  app.post('/api/gambar-soal',{bodyLimit:2*1024*1024},async r=>gambar.unggahGambar(api.ctx(r),gambar.gambarInput.parse(r.body)));
+  const {app,opts}=api;
+  app.post('/api/gambar-soal',{bodyLimit:2*1024*1024},async r=>gambar.unggahGambar(api.ctx(r),gambar.gambarInput.parse(r.body),{berbayar:opts.berbayar===true}));
   app.get<IdParams>('/api/gambar-soal/:id',async(r,reply)=>{
     const g=await gambar.ambilGambar(api.ctx(r),uuid(r.params.id));
     // Images are immutable, so the browser may keep them; private because they need the session.

@@ -2,7 +2,7 @@ import type { Queryable } from '../../database/src/client.js';
 import { AppError } from './errors.js';
 
 /*
- * What each plan allows (decision 0006 as amended by the owner on 10 December 2026).
+ * What each plan allows (decision 0006).
  *
  * Three plans, held by the OWNER ACCOUNT; an institution's plan is its owner's plan (decision
  * 0004: branches are institutions owned by one account). The plan is derived from hak_paket, the
@@ -18,7 +18,8 @@ import { AppError } from './errors.js';
  *
  * Soft limits: reaching a limit, or Pro ending, never deletes or locks data. Only adding (or
  * re-activating) a student or a team member past the cap, and creating an institution past the
- * plan's count, are refused. Demo institutions are never limited by the student and team caps.
+ * plan's count, or uploading a file past the plan's storage, are refused. Demo institutions are
+ * never limited by the student, team and storage caps.
  */
 
 export type JenisPaket='gratis'|'seumur_hidup'|'pro';
@@ -34,18 +35,23 @@ export interface BatasPaket {
   kelasNilai:number|null;
   /** Automatic WhatsApp to guardians, tutors and the owner (reminders, receipts, reports, summaries). */
   waOtomatis:boolean;
-  /** Tryout AI actions free each calendar month. Report paragraphs have no free allowance on any plan. */
+  /**
+   * Bytes of uploads (question images, activity photos, transfer proofs) over all institutions of the
+   * owner account together. Every plan has a cap, because stored files cost money every month.
+   */
+  penyimpanan:number;
+  /** Tryout AI actions free each calendar month; 0 = credit or the institution's own key only. Report paragraphs have no free allowance on any plan. */
   aiGratisBulanan:number;
   /** Tryout AI actions per local day, free or paid. */
   aiHarian:number;
-  /** Own logo (built: logo.ts), big storage, export, priority support, own domain, storefront (not built yet). */
+  /** Own logo (built: logo.ts), export, priority support, own domain, storefront (not built yet). */
   premium:boolean;
 }
 
 export const BATAS_PAKET:Readonly<Record<JenisPaket,BatasPaket>>={
-  gratis:{lembaga:1,muridAktif:15,tim:1,kelasNilai:1,waOtomatis:false,aiGratisBulanan:10,aiHarian:5,premium:false},
-  seumur_hidup:{lembaga:3,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,aiGratisBulanan:50,aiHarian:30,premium:false},
-  pro:{lembaga:20,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,aiGratisBulanan:100,aiHarian:100,premium:true},
+  gratis:{lembaga:1,muridAktif:15,tim:1,kelasNilai:1,waOtomatis:false,penyimpanan:200*1024**2,aiGratisBulanan:10,aiHarian:5,premium:false},
+  seumur_hidup:{lembaga:3,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,penyimpanan:2*1024**3,aiGratisBulanan:0,aiHarian:30,premium:false},
+  pro:{lembaga:20,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,penyimpanan:10*1024**3,aiGratisBulanan:100,aiHarian:100,premium:true},
 };
 
 /** Pro keeps working this many days after its end date. */
@@ -164,6 +170,35 @@ export async function wajibMuatKelasNilai(tx:Queryable,t:Tempat):Promise<void> {
   if(batas===null)return;
   const n=(await tx.query<{n:number}>('SELECT count(*)::int AS n FROM kelas_nilai WHERE lembaga_id=$1 AND aktif',[t.lembagaId])).rows[0]!.n;
   if(n>=batas)throw new AppError(403,'BATAS_KELAS_NILAI',{batas,paket:p.jenis});
+}
+
+/**
+ * Bytes stored by all institutions the account owns, demos aside. Logos are left out: one small file per
+ * institution, replaced in place. A photo moved to R2 before its size was recorded (migration 0042) counts as 0.
+ */
+export async function penyimpananTerpakai(db:Queryable,penggunaId:string):Promise<number> {
+  const r=await db.query<{n:string}>(`WITH milik AS (SELECT k.lembaga_id AS id FROM keanggotaan k JOIN lembaga l ON l.id=k.lembaga_id
+      WHERE k.pengguna_id=$1 AND k.peran='owner' AND NOT l.demo)
+    SELECT (SELECT coalesce(sum(octet_length(isi)),0) FROM gambar_soal WHERE lembaga_id IN (SELECT id FROM milik))
+      +(SELECT coalesce(sum(coalesce(ukuran,octet_length(isi))),0) FROM foto_kegiatan WHERE lembaga_id IN (SELECT id FROM milik))
+      +(SELECT coalesce(sum(octet_length(isi)),0) FROM bukti_pembayaran WHERE lembaga_id IN (SELECT id FROM milik)) AS n`,[penggunaId]);
+  return Number(r.rows[0]!.n);
+}
+
+/**
+ * Refuses (403 BATAS_PENYIMPANAN {batas, paket, terpakai}) an upload of `ukuran` bytes that would pass the
+ * plan's storage. Call it last before the insert, inside the same transaction: the lock is per owner
+ * account, because the cap is shared by all its institutions. Existing files are never touched.
+ */
+export async function wajibMuatBerkas(tx:Queryable,t:Tempat,ukuran:number):Promise<void> {
+  if(t.demo)return;
+  const pemilik=await pemilikLembaga(tx,t.lembagaId);
+  if(!pemilik)return;
+  const p=await paketEfektifPemilik(tx,pemilik,t.now);
+  const batas=p.batas.penyimpanan;
+  await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',[`penyimpanan:${pemilik}`]);
+  const terpakai=await penyimpananTerpakai(tx,pemilik);
+  if(terpakai+ukuran>batas)throw new AppError(403,'BATAS_PENYIMPANAN',{batas,paket:p.jenis,terpakai});
 }
 
 /** Students the plan still allows, for a preview (no lock); null = no cap. */

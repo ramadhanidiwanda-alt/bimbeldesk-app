@@ -44,7 +44,9 @@ output/
 
 # Per-user tooling config.
 .codegraph/
-.claude/
+.claude/*
+# Skill proyek ikut Git supaya setiap sesi/anggota tim memakai yang sama.
+!.claude/skills/
 .codex/
 .mcp.json
 .idea/
@@ -54,6 +56,7 @@ output/
 .DS_Store
 .hallmark/
 
-# The owner's own notes (production, research): on this machine only, never in the public repository.
+# Local notes.
 private/
 AGENTS.local.md
+.claude/

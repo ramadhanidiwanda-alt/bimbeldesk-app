@@ -14,6 +14,7 @@ export type Paket = { jenis: 'gratis' } | { jenis: 'pro'; sampai: string } | { j
 export interface Pembayaran { mode: 'midtrans' | 'whatsapp' | 'email'; whatsapp: string | null; email: string; }
 export interface InfoLangganan {
   paket: Paket; proSampai: string | null; katalog: Produk[]; kursi: { total: number; sisa: number }; lembaga: { dimiliki: number; gratis: number };
+  /** Bytes of uploads over all the owner's institutions. */ penyimpananTerpakai: number;
   fiturSegera: string[]; /** Pro extras already built. */ fiturPro?: string[]; bisaBeli: boolean; midtrans: { clientKey: string; produksi: boolean; snapJs: string } | null;
   pembayaran: Pembayaran;
   /** Manual orders of this account still waiting for a transfer. */

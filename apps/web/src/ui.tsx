@@ -44,7 +44,7 @@ import { Spinner } from '@/components/ui/spinner';
 // ---------- Session ----------
 export type JenisPaket = 'gratis' | 'seumur_hidup' | 'pro';
 /** A plan's limits; null = unlimited. Mirrors BatasPaket in packages/modules/src/hak.ts. */
-export interface BatasPaket { lembaga: number; muridAktif: number | null; tim: number | null; kelasNilai: number | null; waOtomatis: boolean; aiGratisBulanan: number; aiHarian: number; premium: boolean }
+export interface BatasPaket { lembaga: number; muridAktif: number | null; tim: number | null; kelasNilai: number | null; waOtomatis: boolean; /** Bytes, over all the owner's institutions. */ penyimpanan: number; aiGratisBulanan: number; aiHarian: number; premium: boolean }
 export interface PaketEfektif {
   jenis: JenisPaket;
   /** Pro only: end of the paid period (ISO). */ sampai: string | null;

@@ -1,6 +1,6 @@
 # 0009 — Parents pay through the institution's own payment gateway account
 
-Status: accepted, 25 December 2026, by the owner. Amends [0001](0001-tanpa-payment-gateway.md).
+Status: accepted, 25 December 2026. Amends [0001](0001-tanpa-payment-gateway.md).
 
 ## Decision
 

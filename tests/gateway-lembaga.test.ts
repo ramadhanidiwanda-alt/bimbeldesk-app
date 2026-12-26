@@ -670,7 +670,7 @@ test('old key revoked and the new one from another account: "no such order" ther
 
 test('a separate Signature Secret Key verifies; without it a known order is still found by asking', async()=>{
   const s=await siapkan();
-  s.mt.signatureKey='tanda-tangan-terpisah-7788'; // gitleaks:allow (invented, for the fake Midtrans)
+  s.mt.signatureKey='tanda-tangan-terpisah-7788'; // invented value, gitleaks:allow
   const info=await s.c.ok('PUT','/api/gateway',{serverKey:s.mt.serverKey,clientKey:s.mt.clientKey,signatureKey:s.mt.signatureKey,produksi:true});
   assert.equal(info.kunci.tandaTangan,'7788');
   const p=await s.bayar();

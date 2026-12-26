@@ -1,6 +1,6 @@
 # 0004 — Branches are separate institutions; one account can belong to several
 
-Status: accepted, 10 December 2026, by the owner.
+Status: accepted, 10 December 2026.
 
 ## Problem
 

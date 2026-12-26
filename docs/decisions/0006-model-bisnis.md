@@ -1,28 +1,18 @@
-# 0006 — Plans, credits and billing
+# 0006: Plans and AI credit are optional
 
 Status: accepted, 10 December 2026.
 
-This is about the hosted service at bimbeldesk.com. **When you host BimbelDesk yourself, leave
-`BILLING_ENABLED` unset:** there are then no plans, no limits on students or team members, and nothing to buy.
+The code can sell plans and AI credit, for whoever runs BimbelDesk for others. This is off unless
+`BILLING_ENABLED=true`. When it is off, no plan limits apply, every feature is available and the plan and
+checkout pages are hidden. AI then has only its daily limit per institution.
 
-## Decision
+When it is on:
 
-- The core of the app is free. People pay for what has a running cost: AI, storage, upkeep and support.
-- One Pro plan, and a one-off lifetime seat in a limited number. No further tiers.
-- What a plan allows is in `packages/modules/src/hak.ts`; products and prices are in `packages/modules/src/katalog.ts`.
+- a plan belongs to the owner's account and covers the institutions that account owns;
+- entitlements and credit are append-only facts, corrected with a new row; an order's status changes;
+- AI credit is taken when a use is reserved and given back when the call fails;
+- payments go through the operator's own Midtrans account, or are confirmed by hand without one.
 
-## Rules
-
-- Everything paid sits behind `BILLING_ENABLED`, off by default.
-- Entitlements belong to the owner's account, not to one institution, and are append-only facts (`hak_paket`).
-- AI credit is an append-only ledger (`mutasi_kredit`). The balance is always the sum of its rows. A mistake is
-  fixed with a correcting row, never by editing.
-- A credit is taken when an AI call starts, under a lock per institution, and given back when the call fails.
-- Payments go through Midtrans Snap, or by bank transfer confirmed by the operator (`scripts/paket.ts`). A
-  notification only counts after its signature checks out and Midtrans' status API confirms it.
-- When a limit is reached or Pro ends, nothing is deleted or locked. Only adding beyond the plan and automatic
-  WhatsApp stop. Pro has a grace period of three days.
-- Sign-up opens to everyone only with email verification and bot protection in place.
-
-Money that parents pay to an institution is a separate matter: see [0001](0001-tanpa-payment-gateway.md) and
-[0009](0009-gateway-milik-lembaga.md).
+Plans are in `packages/modules/src/katalog.ts`, their limits in `hak.ts` and credit in `kredit.ts`.
+These payments are separate from what parents pay an institution
+([0009](0009-gateway-milik-lembaga.md)).

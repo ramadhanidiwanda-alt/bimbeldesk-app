@@ -5,7 +5,8 @@ import { instanLokal,tambahHari,tanggalLokal } from '../../shared/src/time.js';
 import { AppError,notFound } from './errors.js';
 import type { Ctx } from './context.js';
 import { hariIniLembaga } from './paket.js';
-import { uraiDataUrl } from './gambar-soal.js';
+import { uraiDataUrl,type OpsiUnggah } from './gambar-soal.js';
+import { wajibMuatBerkas } from './hak.js';
 import { waliDariToken } from './portal.js';
 import type { PenyimpananObjek } from '../../storage/src/r2.js';
 
@@ -73,7 +74,7 @@ export async function simpanKegiatan(ctx:Ctx,sesiId:string,input:z.infer<typeof 
 /** Object key of a photo in the media bucket. */
 export const kunciFoto=(lembagaId:string,id:string)=>`lembaga/${lembagaId}/kegiatan/${id}`;
 
-export async function unggahFoto(ctx:Ctx,sesiId:string,input:z.infer<typeof fotoInput>,media?:PenyimpananObjek|null) {
+export async function unggahFoto(ctx:Ctx,sesiId:string,input:z.infer<typeof fotoInput>,media?:PenyimpananObjek|null,opsi:OpsiUnggah={}) {
   const {mime,isi}=uraiDataUrl(input.dataUrl);
   // With R2 the object is written first, outside the transaction, so no lock or pool connection is
   // held during the upload. A cheap check up front avoids uploading for a session that cannot take
@@ -85,6 +86,7 @@ export async function unggahFoto(ctx:Ctx,sesiId:string,input:z.infer<typeof foto
     await sesiBisaDitulis(ctx,ctx.db,sesiId);
     const ada=(await ctx.db.query<{n:number}>('SELECT count(*)::int AS n FROM foto_kegiatan WHERE lembaga_id=$1 AND sesi_id=$2',[ctx.lembagaId,sesiId])).rows[0]!.n;
     if(ada>=MAKS_FOTO)throw new AppError(409,'FOTO_PENUH',{maks:MAKS_FOTO});
+    if(opsi.berbayar)await wajibMuatBerkas(ctx.db,{lembagaId:ctx.lembagaId,demo:ctx.demo,now:ctx.now()},isi.length);
     try {await media.simpan(kunci,isi,mime);}
     catch(e){await antreHapusR2(ctx.db,kunci);throw e;}
   }
@@ -98,8 +100,9 @@ export async function unggahFoto(ctx:Ctx,sesiId:string,input:z.infer<typeof foto
       const hari=(await tx.query<{n:number}>('SELECT count(*)::int AS n FROM foto_kegiatan WHERE lembaga_id=$1 AND diunggah_pada>=$2',[ctx.lembagaId,awal])).rows[0]!.n;
       if(hari>=BATAS_FOTO_HARIAN)throw new AppError(429,'KUOTA_GAMBAR_HABIS');
       await pastikanKegiatan(ctx,tx,sesiId);
-      await tx.query('INSERT INTO foto_kegiatan(id,lembaga_id,sesi_id,mime,isi,kunci_r2,diunggah_oleh,diunggah_pada) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-        [id,ctx.lembagaId,sesiId,mime,kunci?null:isi,kunci,ctx.penggunaId,ctx.now()]);
+      if(opsi.berbayar)await wajibMuatBerkas(tx,{lembagaId:ctx.lembagaId,demo:ctx.demo,now:ctx.now()},isi.length);
+      await tx.query('INSERT INTO foto_kegiatan(id,lembaga_id,sesi_id,mime,isi,kunci_r2,diunggah_oleh,diunggah_pada,ukuran) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [id,ctx.lembagaId,sesiId,mime,kunci?null:isi,kunci,ctx.penggunaId,ctx.now(),isi.length]);
       await tx.query('UPDATE kegiatan_sesi SET diubah_pada=$3 WHERE lembaga_id=$1 AND sesi_id=$2',[ctx.lembagaId,sesiId,ctx.now()]);
     });
   } catch(e) {
@@ -185,7 +188,7 @@ export async function pindahkanFotoKeR2(db:Db,media:PenyimpananObjek,batas=20) {
     const kunci=kunciFoto(f.lembaga_id,f.id);
     try {await media.simpan(kunci,f.isi,f.mime);}
     catch {gagal++;break;}
-    const u=await db.query('UPDATE foto_kegiatan SET kunci_r2=$2,isi=NULL WHERE id=$1 AND kunci_r2 IS NULL',[f.id,kunci]);
+    const u=await db.query('UPDATE foto_kegiatan SET kunci_r2=$2,ukuran=coalesce(ukuran,octet_length(isi)),isi=NULL WHERE id=$1 AND kunci_r2 IS NULL',[f.id,kunci]);
     if(u.rowCount)dipindah++;else await antreHapusR2(db,kunci);
   }
   return {dipindah,gagal};

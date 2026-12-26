@@ -1,8 +1,9 @@
 import { z } from 'zod';
-import type { Db,Queryable } from '../../database/src/client.js';
+import { withTransaction,type Db,type Queryable } from '../../database/src/client.js';
 import { instanLokal,tanggalLokal } from '../../shared/src/time.js';
 import { AppError,notFound } from './errors.js';
 import type { Ctx } from './context.js';
+import { wajibMuatBerkas } from './hak.js';
 
 /*
  * Question images. A question refers to an image inline with the token
@@ -43,16 +44,22 @@ export function uraiDataUrl(dataUrl:string):{mime:'image/jpeg'|'image/png'|'imag
   return {mime,isi};
 }
 
-export async function unggahGambar(ctx:Ctx,input:z.infer<typeof gambarInput>) {
+/** `berbayar` (BILLING_ENABLED): the plan's storage cap applies (hak.ts). */
+export interface OpsiUnggah { berbayar?:boolean; }
+
+export async function unggahGambar(ctx:Ctx,input:z.infer<typeof gambarInput>,opsi:OpsiUnggah={}) {
   const {mime,isi}=uraiDataUrl(input.dataUrl);
   // Daily quota per institution, midnight to midnight in its own time zone.
   const now=ctx.now();
   const awal=instanLokal(tanggalLokal(now,ctx.zona),'00:00',ctx.zona);
   const n=(await ctx.db.query<{n:number}>('SELECT count(*)::int AS n FROM gambar_soal WHERE lembaga_id=$1 AND diunggah_pada>=$2',[ctx.lembagaId,awal])).rows[0]!.n;
   if(n>=BATAS_HARIAN)throw new AppError(429,'KUOTA_GAMBAR_HABIS');
-  const r=await ctx.db.query<{id:string}>('INSERT INTO gambar_soal(lembaga_id,mime,isi,diunggah_oleh,diunggah_pada) VALUES ($1,$2,$3,$4,$5) RETURNING id',
-    [ctx.lembagaId,mime,isi,ctx.penggunaId,now]);
-  return {id:r.rows[0]!.id};
+  return withTransaction(ctx.db,async tx=>{
+    if(opsi.berbayar)await wajibMuatBerkas(tx,{lembagaId:ctx.lembagaId,demo:ctx.demo,now},isi.length);
+    const r=await tx.query<{id:string}>('INSERT INTO gambar_soal(lembaga_id,mime,isi,diunggah_oleh,diunggah_pada) VALUES ($1,$2,$3,$4,$5) RETURNING id',
+      [ctx.lembagaId,mime,isi,ctx.penggunaId,now]);
+    return {id:r.rows[0]!.id};
+  });
 }
 
 export async function ambilGambar(ctx:Ctx,id:string):Promise<{mime:string;isi:Buffer}> {

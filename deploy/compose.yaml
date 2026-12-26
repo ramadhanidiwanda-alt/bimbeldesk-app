@@ -58,7 +58,7 @@ x-app: &app
     MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
     MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
     MIDTRANS_PRODUCTION: ${MIDTRANS_PRODUCTION:-false}
-    # Signature Secret Key, only when it differs from the server key (see README). Empty = the server key.
+    # Signature Secret Key, only when it differs from the server key (see deploy/README.md). Empty = the server key.
     MIDTRANS_SIGNATURE_KEY: ${MIDTRANS_SIGNATURE_KEY:-}
     # Without Midtrans keys buyers order through this WhatsApp number (digits, 62...). Empty = by email.
     SALES_WHATSAPP: ${SALES_WHATSAPP:-}

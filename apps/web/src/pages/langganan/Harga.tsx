@@ -70,9 +70,10 @@ function Batas({ b, tambahan }: { b: BatasPaket; tambahan?: ReactNode }) {
     <Baris label={x.baris.kelasNilai} nilai={n(b.kelasNilai)} />
     <Baris label={x.baris.waOtomatis} nilai={b.waOtomatis} />
     <Baris label={x.baris.waManual} nilai />
-    <Baris label={x.baris.aiGratis} nilai={n(b.aiGratisBulanan)} />
+    <Baris label={x.baris.aiGratis} nilai={b.aiGratisBulanan > 0 && n(b.aiGratisBulanan)} />
     <Baris label={x.baris.aiHarian} nilai={n(b.aiHarian)} />
     <Baris label={x.baris.aiLaporan} nilai={x.nilai.pakaiKredit} />
+    <Baris label={x.baris.penyimpanan} ket={b.lembaga > 1 ? x.penyimpananKet : undefined} nilai={x.nilai.ukuran(b.penyimpanan)} />
     <Baris label={x.baris.logo} nilai={b.premium} />
     {tambahan}
     {!b.premium && <Baris label={x.premiumJudul} nilai={false} />}

@@ -4,11 +4,11 @@ import { z } from 'zod';
 /*
  * Midtrans Snap. Two separate users, never sharing keys, tables or notification URLs:
  * - payments to BimbelDesk itself (Pro, the founders' lifetime seat, AI credit packs; decision
- *   0006 §6): langganan.ts, with our own account from the environment (readMidtransConfig);
+ *   0006): langganan.ts, with our own account from the environment (readMidtransConfig);
  * - an institution's invoices to parents, through the institution's own account (decision 0009):
  *   gateway-lembaga.ts, with keys from the vault.
  *
- * Patterns taken from Satupod's integration:
+ * Rules:
  * - a notification is trusted only after its signature checks out:
  *   sha512(order_id + status_code + gross_amount + Signature Secret Key), see MidtransConfig;
  * - even then, transaction_status in the notification is only a hint (it is not signed): every

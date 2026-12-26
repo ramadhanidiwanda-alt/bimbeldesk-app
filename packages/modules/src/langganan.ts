@@ -5,19 +5,19 @@ import { kodeMetode,MidtransError,urlSnapJs,type MidtransGateway,type StatusRemo
 import { AppError,notFound } from './errors.js';
 import { wajibOwner,type Ctx } from './context.js';
 import { tambahKredit } from './kredit.js';
-import { BATAS_PAKET,MASA_TENGGANG_HARI,paketEfektifPemilik } from './hak.js';
+import { BATAS_PAKET,MASA_TENGGANG_HARI,paketEfektifPemilik,penyimpananTerpakai } from './hak.js';
 import { antreEmail,tataLetak } from './email.js';
 import type { Bahasa } from './bahasa.js';
 import { tanggalLokal,tanggalPanjang,type ZonaWaktu } from '../../shared/src/time.js';
 import { FITUR_PRO,FITUR_SEGERA,ID_PRODUK,KATALOG,KURSI_SEUMUR_HIDUP,LEMBAGA_GRATIS,produk as cariProduk,type IdProduk } from './katalog.js';
 
 /*
- * Paying BimbelDesk: plans, orders and Midtrans (decision 0006, §6 as amended 10 December 2026).
+ * Paying BimbelDesk: plans, orders and Midtrans (decision 0006).
  * Everything reachable from a route is behind BILLING_ENABLED (ApiOptions.berbayar); the webhook
  * is not, so a payment made while billing was on is never lost.
  *
- * Who owns an entitlement. The OWNER ACCOUNT (pengguna), not an institution: 0006 sells the
- * lifetime seat to "one owner account, not transferable", and what Pro buys first is more
+ * Who owns an entitlement. The OWNER ACCOUNT (pengguna), not an institution: the
+ * lifetime seat belongs to one owner account and is not transferable, and what Pro buys first is more
  * branches, which are separate institutions owned by that one account (decision 0004). Tying Pro
  * to one institution would make the owner pay again per branch for the very thing Pro is for.
  * An institution's plan is its owner's plan (paketLembaga). These queries are keyed by
@@ -153,8 +153,9 @@ export function bacaKontakPenjualan(env:NodeJS.ProcessEnv):KontakPenjualan {
 export async function infoLangganan(ctx:Ctx,opsi:OpsiLangganan) {
   wajibOwner(ctx);
   const now=ctx.now();
-  const [paket,efektif,terjual,dimiliki,menunggu]=await Promise.all([paketPengguna(ctx.db,ctx.penggunaId,now),paketEfektifPemilik(ctx.db,ctx.penggunaId,now),kursiTerjual(ctx.db),
+  const [paket,efektif,terjual,dimiliki,terpakai,menunggu]=await Promise.all([paketPengguna(ctx.db,ctx.penggunaId,now),paketEfektifPemilik(ctx.db,ctx.penggunaId,now),kursiTerjual(ctx.db),
     ctx.db.query<{n:number}>(`SELECT count(*)::int AS n FROM keanggotaan WHERE pengguna_id=$1 AND peran='owner'`,[ctx.penggunaId]),
+    penyimpananTerpakai(ctx.db,ctx.penggunaId),
     // Manual orders still waiting for a transfer, so the owner can find their reference again.
     ctx.db.query<BarisPesanan>(`SELECT * FROM pesanan WHERE pengguna_id=$1 AND metode='manual' AND status='menunggu' AND dibuat_pada>$2
       ORDER BY dibuat_pada DESC LIMIT 10`,[ctx.penggunaId,new Date(now.getTime()-30*86400_000)])]);
@@ -167,6 +168,8 @@ export async function infoLangganan(ctx:Ctx,opsi:OpsiLangganan) {
     katalog:ID_PRODUK.map(id=>KATALOG[id]),
     kursi:{total:KURSI_SEUMUR_HIDUP,sisa:Math.max(0,KURSI_SEUMUR_HIDUP-terjual)},
     lembaga:{dimiliki:dimiliki.rows[0]!.n,gratis:LEMBAGA_GRATIS},
+    // Bytes of uploads over all the owner's institutions; the cap is batasPaket[plan].penyimpanan.
+    penyimpananTerpakai:terpakai,
     fiturPro:FITUR_PRO,
     fiturSegera:FITUR_SEGERA,
     // What each plan allows, so the pricing page reads the same numbers the API enforces.
@@ -211,8 +214,8 @@ export async function buatPesanan(ctx:Ctx,input:z.infer<typeof buatPesananSchema
   const p=cariProduk(input.produk)!;
   const now=ctx.now();
   const paket=await paketPengguna(ctx.db,ctx.penggunaId,now);
-  // The lifetime seat is the paid basics for life; Pro adds the premium services on top (0006, plans as
-  // revised), so a lifetime holder may still buy Pro. Only a second lifetime seat is refused.
+  // The lifetime seat is the paid basics for life; Pro adds the premium services on top,
+  // so a lifetime holder may still buy Pro. Only a second lifetime seat is refused.
   if(p.jenis==='seumur_hidup'&&paket.jenis==='seumur_hidup')throw new AppError(409,'SUDAH_SEUMUR_HIDUP');
   if(p.jenis==='seumur_hidup'&&await kursiTerjual(ctx.db)>=KURSI_SEUMUR_HIDUP)throw new AppError(409,'KURSI_HABIS');
   if(!mt)return buatPesananManual(ctx,p,now);
@@ -435,7 +438,7 @@ export async function terapkanStatus(tx:Tx,p:BarisPesanan,remote:StatusRemote|nu
  *
  * The lifetime seat is checked against KURSI_SEUMUR_HIDUP at payment time, under a lock, because
  * several orders can be open at once while one seat is left. A payment past the cap is NOT granted:
- * the cap is the promise that keeps the long-term cost known (0006 §4), and granting quietly would
+ * the cap is a promise to the buyers, and granting quietly would
  * break it. Refusing quietly would keep money for nothing. So the order goes to perlu_tinjau
  * (KURSI_HABIS) and the operator refunds it, or decides to honour it by hand.
  */
@@ -618,10 +621,10 @@ function suratAkhirPro(tahap:TahapPengingat,bahasa:Bahasa,v:{nama:string;sampai:
       :`Paket Pro Anda berakhir pada ${v.sampai}. Setelah itu Pro masih berjalan ${MASA_TENGGANG_HARI} hari lagi, sampai ${v.tenggang}.`);
   const html=tataLetak({bahasa,judul:subjek,alamatBalas:v.alamatBalas,
     paragraf:[en?`Hi ${v.nama},`:`Halo ${v.nama},`,pembuka,
-      v.seumur?(en?`Then your account goes back to your founders' lifetime seat. Automatic WhatsApp and unlimited students and team stay, but the Pro extras stop: up to ${BATAS_PAKET.seumur_hidup.lembaga} institutions instead of ${BATAS_PAKET.pro.lembaga}, a smaller monthly AI allowance, and the premium features.`
-        :`Setelah itu akun Anda kembali ke kursi pendiri seumur hidup. WhatsApp otomatis serta murid dan tim tanpa batas tetap ada, tetapi tambahan Pro berhenti: maksimal ${BATAS_PAKET.seumur_hidup.lembaga} lembaga (bukan ${BATAS_PAKET.pro.lembaga}), jatah AI bulanan lebih kecil, dan fitur premium.`):
-      en?'Then your account moves to the free plan. Your data stays and everything for your current students keeps working, but automatic WhatsApp messages stop and adding students, team members or branches is limited.'
-        :'Setelah itu akun Anda pindah ke paket gratis. Data tetap aman dan semua untuk murid yang ada tetap berjalan, tetapi pesan WhatsApp otomatis berhenti dan penambahan murid, tim, atau cabang dibatasi.'],
+      v.seumur?(en?`Then your account goes back to your founders' lifetime seat. Automatic WhatsApp and unlimited students and team stay, but the Pro extras stop: you may have up to ${BATAS_PAKET.seumur_hidup.lembaga} institutions instead of ${BATAS_PAKET.pro.lembaga}, uploads share ${BATAS_PAKET.seumur_hidup.penyimpanan/1024**3} GB, and you no longer get the free monthly AI allowance or the premium features.`
+        :`Setelah itu akun Anda kembali ke kursi pendiri seumur hidup. WhatsApp otomatis serta murid dan tim tanpa batas tetap ada, tetapi tambahan Pro berhenti: maksimal ${BATAS_PAKET.seumur_hidup.lembaga} lembaga (bukan ${BATAS_PAKET.pro.lembaga}), penyimpanan foto dan gambar ${BATAS_PAKET.seumur_hidup.penyimpanan/1024**3} GB, serta tanpa jatah AI gratis bulanan dan fitur premium.`):
+      en?'Then your account moves to the free plan. Your data stays and everything for your current students keeps working, but automatic WhatsApp messages stop and adding students, team members, branches or uploads is limited.'
+        :'Setelah itu akun Anda pindah ke paket gratis. Data tetap aman dan semua untuk murid yang ada tetap berjalan, tetapi pesan WhatsApp otomatis berhenti dan penambahan murid, tim, cabang, atau unggahan dibatasi.'],
     tombol:{label:en?'Renew Pro':'Perpanjang Pro',url:v.url}});
   return {subjek,html};
 }

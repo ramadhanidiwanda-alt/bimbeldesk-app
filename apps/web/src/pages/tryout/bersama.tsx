@@ -87,9 +87,11 @@ export function InfoKuota({ ai, jenis }: { ai: StatusAi | null; /** the action a
   if (ai.kunciSendiri !== undefined) return teks(t.kunciAi.dipakai(ai.kunciSendiri));
   if (!ai.berbayar || !ai.gratis) return teks(a.sisa(ai.sisaHariIni, ai.batasHarian));
   if (ai.gratis.sisa > 0) return teks(a.gratisSisa(ai.gratis.sisa, ai.gratis.batas));
+  // A plan without a monthly allowance (lifetime) has nothing that could be "used up".
+  const adaJatah = ai.gratis.batas > 0;
   const bisa = jenis ? ai.bisa[jenis] : Object.values(ai.bisa).some(Boolean);
-  if (bisa) return teks(jenis && ai.biaya ? a.pakaiKredit(ai.biaya[jenis], ai.saldo ?? null) : a.adaKredit(ai.saldo ?? null));
-  return teks(<>{a.kreditHabis} {pengelola ? <Link to="/pengaturan?bagian=kredit" className="font-medium underline underline-offset-4">{a.isiKredit}</Link> : a.mintaPemilik}</>, true);
+  if (bisa) return teks(jenis && ai.biaya ? a.pakaiKredit(ai.biaya[jenis], ai.saldo ?? null, adaJatah) : a.adaKredit(ai.saldo ?? null, adaJatah));
+  return teks(<>{a.kreditHabis(adaJatah)} {pengelola ? <Link to="/pengaturan?bagian=kredit" className="font-medium underline underline-offset-4">{a.isiKredit}</Link> : a.mintaPemilik}</>, true);
 }
 
 /** A question as read-only text: number, question, options with the key marked. */

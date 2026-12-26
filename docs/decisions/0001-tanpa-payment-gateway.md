@@ -1,6 +1,6 @@
 # 0001 — No payment gateway inside the product
 
-Status: accepted, 9 December 2026 (owner decision). Amended on 25 December 2026 by
+Status: accepted, 9 December 2026. Amended on 25 December 2026 by
 [0009](0009-gateway-milik-lembaga.md): an institution may connect its own gateway account. We still
 never hold or forward the money.
 

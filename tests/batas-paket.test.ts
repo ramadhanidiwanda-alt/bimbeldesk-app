@@ -8,11 +8,12 @@ import * as kredit from '../packages/modules/src/kredit.js';
 import * as ai from '../packages/modules/src/tryout-ai.js';
 import { naratorBerkredit,type Narator } from '../packages/modules/src/laporan.js';
 import { jalankanPutaran } from '../apps/worker/src/putaran.js';
+import { PNG_KECIL } from './seed.js';
 import { FakeEmail } from '../packages/email/src/fake.js';
 import { AppError } from '../packages/modules/src/errors.js';
 
 /*
- * Plan limits (decision 0006 as amended 10 December 2026, hak.ts): every cap for each plan with
+ * Plan limits (decision 0006, hak.ts): every cap for each plan with
  * billing on and none with it off, the grace period, automatic WhatsApp gating without back-fill,
  * per-plan AI, Pro renewal reminders, the demo and tenant isolation.
  */
@@ -41,9 +42,9 @@ const kode=async(p:Promise<unknown>)=>{try {await p;return 'OK';} catch(e){retur
 // ---------- The plan itself ----------
 
 test('the limits table matches the owner\'s decision', ()=>{
-  assert.deepEqual(BATAS_PAKET.gratis,{lembaga:1,muridAktif:15,tim:1,kelasNilai:1,waOtomatis:false,aiGratisBulanan:10,aiHarian:5,premium:false});
-  assert.deepEqual(BATAS_PAKET.seumur_hidup,{lembaga:3,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,aiGratisBulanan:50,aiHarian:30,premium:false});
-  assert.deepEqual(BATAS_PAKET.pro,{lembaga:20,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,aiGratisBulanan:100,aiHarian:100,premium:true});
+  assert.deepEqual(BATAS_PAKET.gratis,{lembaga:1,muridAktif:15,tim:1,kelasNilai:1,waOtomatis:false,penyimpanan:200*1024**2,aiGratisBulanan:10,aiHarian:5,premium:false});
+  assert.deepEqual(BATAS_PAKET.seumur_hidup,{lembaga:3,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,penyimpanan:2*1024**3,aiGratisBulanan:0,aiHarian:30,premium:false});
+  assert.deepEqual(BATAS_PAKET.pro,{lembaga:20,muridAktif:null,tim:null,kelasNilai:null,waOtomatis:true,penyimpanan:10*1024**3,aiGratisBulanan:100,aiHarian:100,premium:true});
   assert.equal(MASA_TENGGANG_HARI,3);
 });
 
@@ -298,6 +299,74 @@ test('demo institutions are not limited by the student and team caps', async()=>
   for(let i=0;i<2;i++)assert.equal((await tambahTim(d,'tutor','rahasia-123')).status,200);
 });
 
+// ---------- Storage ----------
+
+test('storage: each plan has its cap, shared over the owner\'s institutions; only new uploads are refused', async()=>{
+  reset();
+  const batas=BATAS_PAKET.seumur_hidup.penyimpanan;
+  const siapkan=async(api:typeof on,seumur=true)=>{
+    const c=await daftarLembaga(api.app);
+    if(seumur)await beriSeumurHidup(c);
+    const m=await c.ok('POST','/api/murid',{nama:'Ani',wali:{nama:'Wali Ani',msisdn:nomor()}});
+    const s=await c.ok('POST','/api/sesi',{judul:'Les',tanggal:'2026-12-09',jamMulai:'08:00',muridIds:[m.id]});
+    const t=await c.ok('POST','/api/tagihan',{muridId:m.id,jenis:'buku',deskripsi:'Modul',jumlah:10000,jatuhTempo:'2026-12-20'});
+    const b=await c.ok('POST',`/api/tagihan/${t.id}/bayar`,{jumlah:10000,metode:'transfer'});
+    const foto=(await c.ok('POST',`/api/sesi/${s.id}/foto`,{dataUrl:PNG_KECIL})).id as string;
+    return {c,foto,unggah:{foto:`/api/sesi/${s.id}/foto`,gambar:'/api/gambar-soal',bukti:`/api/pembayaran/${b.id??b.pembayaranId}/bukti`}};
+  };
+  const {c,foto,unggah}=await siapkan(on);
+  const png=Buffer.from(PNG_KECIL.split(',')[1]!,'base64').length;
+  assert.equal((await c.ok('GET','/api/langganan')).penyimpananTerpakai,png);
+  // Room for exactly one more file, then full for every kind of upload.
+  await db.query('UPDATE foto_kegiatan SET ukuran=$2 WHERE id=$1',[foto,batas-png]);
+  await c.ok('POST',unggah.gambar,{dataUrl:PNG_KECIL});
+  for(const url of Object.values(unggah)){
+    const r=await c.req('POST',url,{dataUrl:PNG_KECIL});
+    assert.equal(r.status,403,url);assert.equal(r.body.error,'BATAS_PENYIMPANAN');
+    assert.deepEqual(r.body.detail,{batas,paket:'seumur_hidup',terpakai:batas});
+  }
+  // Another institution of the same owner shares the cap; another account does not.
+  const utama=await lembagaId(c);
+  const cabang=await c.ok('POST','/api/cabang',{nama:'Cabang Dua'});
+  await c.ok('POST','/api/saya/lembaga',{lembagaId:cabang.id});
+  assert.equal((await c.req('POST',unggah.gambar,{dataUrl:PNG_KECIL})).body.error,'BATAS_PENYIMPANAN');
+  const lain=await daftarLembaga(on.app);await beriSeumurHidup(lain);
+  await lain.ok('POST',unggah.gambar,{dataUrl:PNG_KECIL});
+  // What is stored stays readable, and deleting a photo makes room.
+  await c.ok('POST','/api/saya/lembaga',{lembagaId:utama});
+  await c.ok('DELETE',`/api/foto-kegiatan/${foto}`);
+  for(const url of Object.values(unggah))await c.ok('POST',url,{dataUrl:PNG_KECIL});
+  // Pro on top raises the cap to 10 GB; billing off never checks.
+  const p=await siapkan(on);
+  await db.query('UPDATE foto_kegiatan SET ukuran=$2 WHERE id=$1',[p.foto,batas-1]);
+  assert.equal((await p.c.req('POST',unggah.gambar,{dataUrl:PNG_KECIL})).status,403);
+  await beriPro(p.c,AWAL,'2027-01-09T03:00:00Z');
+  await p.c.ok('POST',unggah.gambar,{dataUrl:PNG_KECIL});
+  // One row holds at most 2 GB (int), so five of them fill the 10 GB.
+  await db.query('UPDATE foto_kegiatan SET ukuran=2147483647 WHERE id=$1',[p.foto]);
+  await db.query(`INSERT INTO foto_kegiatan SELECT (jsonb_populate_record(f,jsonb_build_object('id',gen_random_uuid()))).* FROM foto_kegiatan f,generate_series(1,4) WHERE f.id=$1`,[p.foto]);
+  const penuh=await p.c.req('POST',unggah.gambar,{dataUrl:PNG_KECIL});
+  assert.equal(penuh.status,403);assert.equal(penuh.body.detail.paket,'pro');assert.equal(penuh.body.detail.batas,BATAS_PAKET.pro.penyimpanan);
+  // The free plan: 200 MB, full for every kind of upload; a bigger plan makes room at once.
+  const g=await siapkan(on,false),batasGratis=BATAS_PAKET.gratis.penyimpanan;
+  await db.query('UPDATE foto_kegiatan SET ukuran=$2 WHERE id=$1',[g.foto,batasGratis-png]);
+  await g.c.ok('POST',g.unggah.gambar,{dataUrl:PNG_KECIL});
+  for(const url of Object.values(g.unggah)){
+    const r=await g.c.req('POST',url,{dataUrl:PNG_KECIL});
+    assert.equal(r.status,403,url);assert.deepEqual(r.body.detail,{batas:batasGratis,paket:'gratis',terpakai:batasGratis});
+  }
+  await beriPro(g.c,AWAL,'2027-01-09T03:00:00Z');
+  for(const url of Object.values(g.unggah))await g.c.ok('POST',url,{dataUrl:PNG_KECIL});
+  // Pro over: back to 200 MB. What is stored stays; only new uploads stop.
+  on.clock.set('2027-01-13T03:00:00Z');
+  assert.equal((await g.c.req('POST',g.unggah.gambar,{dataUrl:PNG_KECIL})).body.error,'BATAS_PENYIMPANAN');
+  assert.ok((await g.c.ok('GET','/api/langganan')).penyimpananTerpakai>batasGratis);
+  reset();
+  const o=await siapkan(off);
+  await db.query('UPDATE foto_kegiatan SET ukuran=$2 WHERE id=$1',[o.foto,batas-1]);
+  await o.c.ok('POST',unggah.gambar,{dataUrl:PNG_KECIL});
+});
+
 // ---------- AI ----------
 
 const pemakai=(lembagaId:string,now:Date,demo=false):kredit.Pemakai=>({lembagaId,zona:'Asia/Jakarta',demo,penggunaId:null,now});
@@ -314,6 +383,11 @@ test('AI: each plan has its own daily cap and monthly allowance; billing off kee
     if(jenis==='pro')await beriPro(c,AWAL,'2027-01-09T03:00:00Z');
     const l=await lembagaId(c);
     const b=BATAS_PAKET[jenis];
+    // Lifetime has no monthly allowance: every use needs credit from the first one.
+    if(b.aiGratisBulanan===0){
+      assert.equal(await kredit.cadangkan(db,pemakai(l,now),'pembahasan',true),null,`${jenis}: no allowance, no credit`);
+      await kredit.catatOperator(db,'tambah_manual',{lembagaId:l,jumlah:b.aiHarian,catatan:'test top-up',oleh:'Ops'},now);
+    }
     // Daily cap, free and paid alike.
     await pakai(pemakai(l,now),b.aiHarian);
     assert.equal(await kode(kredit.cadangkan(db,pemakai(l,now),'pembahasan',true)),'429 KUOTA_AI_HABIS',jenis);
@@ -322,7 +396,7 @@ test('AI: each plan has its own daily cap and monthly allowance; billing off kee
     assert.equal(st.batasHarian,b.aiHarian);assert.equal(st.gratis!.batas,b.aiGratisBulanan);
     // Monthly allowance: once used up, the next use needs credit.
     const besok=new Date(now.getTime()+HARI);
-    await kemarinPenuh(l,b.aiGratisBulanan-b.aiHarian,besok);
+    await kemarinPenuh(l,Math.max(0,b.aiGratisBulanan-b.aiHarian),besok);
     assert.equal(await kredit.cadangkan(db,pemakai(l,besok),'pembahasan',true),null,`${jenis}: allowance used up, no credit`);
     await kredit.catatOperator(db,'tambah_manual',{lembagaId:l,jumlah:5,catatan:'test top-up',oleh:'Ops'},besok);
     const r=(await kredit.cadangkan(db,pemakai(l,besok),'pembahasan',true))!;

@@ -1,6 +1,6 @@
 // Upgrade prompts: where the API answers a plan limit (BATAS_MURID, BATAS_TIM, PERLU_PRO), say what
 // the limit is and how to lift it, instead of a bare error. Nothing is lost at a limit: existing data
-// keeps working, only growth stops (owner, 10 December 2026).
+// keeps working, only growth stops.
 import { useContext } from 'react';
 import { Gem } from 'lucide-react';
 import { Galat, SayaContext, Tombol } from '../../ui';

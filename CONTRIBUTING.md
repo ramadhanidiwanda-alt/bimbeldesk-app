@@ -46,9 +46,3 @@ npm run test:e2e    # empties the lesadmin_e2e database first
 - A migration that has been committed is never edited; add a new one.
 
 By contributing you agree that your work is released under the [MIT License](LICENSE).
-
-## Maintainers
-
-- **No self-hosted runner on the public repository.** Anyone can send a pull request that edits a workflow
-  and so runs their code on that machine. Use GitHub-hosted runners, and leave `CI_RUNNER` unset.
-- Require approval before workflows run for outside contributors (Settings → Actions → General).

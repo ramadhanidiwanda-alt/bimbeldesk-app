@@ -1,5 +1,5 @@
 /*
- * AI credit for the platform operator (decision 0006 §6: payments are manual transfers the
+ * AI credit for the platform operator (payments are manual transfers the
  * owner confirms). There is no admin UI; run this against the production database:
  *
  *   npx tsx scripts/kredit.ts cari <owner-email>

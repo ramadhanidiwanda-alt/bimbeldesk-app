@@ -14,7 +14,7 @@ export function registerKegiatanRoutes(api:Api) {
   const {app,opts}=api;
   app.get<IdParams>('/api/sesi/:id/kegiatan',async r=>kegiatan.bacaKegiatan(api.ctx(r),uuid(r.params.id)));
   app.put<IdParams>('/api/sesi/:id/kegiatan',async r=>kegiatan.simpanKegiatan(api.ctx(r),uuid(r.params.id),kegiatan.kegiatanInput.parse(r.body)));
-  app.post<IdParams>('/api/sesi/:id/foto',{bodyLimit:2*1024*1024},async r=>kegiatan.unggahFoto(api.ctx(r),uuid(r.params.id),kegiatan.fotoInput.parse(r.body),opts.media));
+  app.post<IdParams>('/api/sesi/:id/foto',{bodyLimit:2*1024*1024},async r=>kegiatan.unggahFoto(api.ctx(r),uuid(r.params.id),kegiatan.fotoInput.parse(r.body),opts.media,{berbayar:opts.berbayar===true}));
   app.get<IdParams>('/api/foto-kegiatan/:id',async(r,reply)=>kirimFoto(reply,await kegiatan.ambilFoto(api.ctx(r),uuid(r.params.id),opts.media),'private, max-age=86400'));
   app.delete<IdParams>('/api/foto-kegiatan/:id',async r=>kegiatan.hapusFoto(api.ctx(r),uuid(r.params.id)));
   app.get('/api/ulang-tahun-hari-ini',async r=>ulangTahunHariIni(api.ctx(r)));

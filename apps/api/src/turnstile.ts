@@ -18,7 +18,7 @@ export type HasilTurnstile='lolos'|'ditolak'|'tidak_tersedia';
 export type VerifikasiTurnstile=(token:string,ip:string|null)=>Promise<HasilTurnstile>;
 
 /**
- * Fails CLOSED, as Satupod does: while Cloudflare cannot be reached, nobody signs up, starts a demo or
+ * Fails CLOSED: while Cloudflare cannot be reached, nobody signs up, starts a demo or
  * asks for a reset link (signing in keeps working, it is not behind Turnstile). That is a short outage
  * for new visitors instead of a window in which bots walk straight in. The visitor is told it is
  * temporary (503 TURNSTILE_TIDAK_TERSEDIA), not that they look like a bot.

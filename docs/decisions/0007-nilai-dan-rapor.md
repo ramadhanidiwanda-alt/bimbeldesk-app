@@ -1,12 +1,12 @@
 # 0007 — Grades and report cards for school teachers
 
-Status: accepted, 25 December 2026, by the owner.
+Status: accepted, 25 December 2026.
 
 ## Problem
 
 Teachers build a new Excel model every term: daily grades, daily tests, homework, mid-term, final and
-school exams, plus conduct. They retype the same numbers and rebuild the formulas. It is the strongest
-pain point in our own market research.
+school exams, plus conduct. They retype the same numbers and rebuild the formulas. This was the
+main reason for this feature.
 
 ## Decision
 

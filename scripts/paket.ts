@@ -1,6 +1,6 @@
 /*
  * Plans for the platform operator, while payments go through WhatsApp and a bank transfer instead of
- * Midtrans (owner, 10 December 2026). There is no admin UI; run this against the production database:
+ * Midtrans. There is no admin UI; run this against the production database:
  *
  *   npx tsx scripts/paket.ts cari <email>
  *   npx tsx scripts/paket.ts pesanan [--status menunggu] [--batas 50]

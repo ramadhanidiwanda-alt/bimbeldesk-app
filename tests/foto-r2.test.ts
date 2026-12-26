@@ -81,11 +81,14 @@ test('without R2 photos stay in the database; the worker later moves them to R2'
   const sebelum=(await baris(f.id))!;
   assert.ok(sebelum.isi&&sebelum.isi.length>0);assert.equal(sebelum.kunci_r2,null);
   assert.equal((await ambil(lama.app,`/api/foto-kegiatan/${f.id}`,c.cookie)).statusCode,200);
+  await db.query('UPDATE foto_kegiatan SET ukuran=NULL WHERE id=$1',[f.id]);
   const hasil=await pindahkanFotoKeR2(db,media);
   assert.ok(hasil.dipindah>=1);assert.equal(hasil.gagal,0);
   const sesudah=(await baris(f.id))!;
   assert.equal(sesudah.isi,null);
   assert.deepEqual(media.objek.get(sesudah.kunci_r2!)!.isi,sebelum.isi);
+  // The size stays known after the bytes leave the database (the storage cap counts it), even for a row without one.
+  assert.equal((await db.query<{ukuran:number}>('SELECT ukuran FROM foto_kegiatan WHERE kunci_r2=$1',[sesudah.kunci_r2])).rows[0]!.ukuran,sebelum.isi!.length);
   // Served from R2 now, and an API without R2 says so plainly instead of failing.
   assert.equal((await ambil(app,`/api/foto-kegiatan/${f.id}`,c.cookie)).statusCode,200);
   const tanpa=await ambil(lama.app,`/api/foto-kegiatan/${f.id}`,c.cookie);

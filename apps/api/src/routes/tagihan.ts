@@ -3,7 +3,7 @@ import type { Api } from '../server.js';
 import { uuid,type IdParams } from './params.js';
 
 export function registerTagihanRoutes(api:Api) {
-  const {app}=api;
+  const {app,opts}=api;
   app.get('/api/tagihan',async request=>tagihan.daftarTagihan(api.ctx(request),tagihan.daftarTagihanQuery.parse(request.query)));
   app.post('/api/tagihan',async request=>tagihan.buatTagihan(api.ctx(request),tagihan.tagihanInput.parse(request.body)));
   app.get<IdParams>('/api/tagihan/:id',async request=>tagihan.detailTagihan(api.ctx(request),uuid(request.params.id)));
@@ -17,7 +17,7 @@ export function registerTagihanRoutes(api:Api) {
   app.post<IdParams>('/api/pembayaran/:id/batal',async request=>tagihan.batalkanPembayaran(api.ctx(request),uuid(request.params.id),tagihan.batalInput.parse(request.body)));
   // Transfer proof photo: a larger body limit for this route only.
   app.post<IdParams>('/api/pembayaran/:id/bukti',{bodyLimit:3*1024*1024},async request=>
-    tagihan.unggahBukti(api.ctx(request),uuid(request.params.id),tagihan.buktiInput.parse(request.body)));
+    tagihan.unggahBukti(api.ctx(request),uuid(request.params.id),tagihan.buktiInput.parse(request.body),{berbayar:opts.berbayar===true}));
   app.get<IdParams>('/api/pembayaran/:id/bukti',async(request,reply)=>{
     const b=await tagihan.ambilBukti(api.ctx(request),uuid(request.params.id));
     reply.header('Content-Type',b.mime).header('Cache-Control','private, no-store').header('X-Content-Type-Options','nosniff')

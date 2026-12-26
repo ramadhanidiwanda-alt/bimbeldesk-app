@@ -222,7 +222,7 @@ export const lainnya = {
       kuota: { label: 'Quota rules', ket: "Choose which situations reduce a student's remaining sessions in their package." },
       laporan: { label: 'Reports', ket: 'Choose whether monthly reports are sent without waiting for you.' },
       tim: { label: 'Team', ket: 'Tutors and admins who can sign in to this institution.' },
-      kredit: { label: 'AI credit', ket: 'AI writes tryout questions and report paragraphs. A few uses each month are free; after that they use credit.' },
+      kredit: { label: 'AI credit', ket: 'AI writes tryout questions and report paragraphs. Free uses included in your plan go first; after that they use credit.' },
       paket: { label: 'Plan', ket: 'Your plan belongs to your owner account and covers every institution you own.' },
     },
     adaPerubahan: 'You have unsaved changes.', batal: 'Cancel', simpanPerubahan: 'Save changes', simpan: 'Save',

@@ -5,25 +5,23 @@ in this one file so every tool reads the same rules.
 
 ## Status
 
-The backend is `apps/api` (Fastify and PostgreSQL), with a worker (`apps/worker`: WhatsApp sending and
-scheduling), the web app (`apps/web`), the parent portal (`/w/:token`) and an end-to-end Playwright suite
-(`e2e/`, desktop and phone). Backend tests live in `tests/`. Multi-branch support follows
-[decision 0004](docs/decisions/0004-cabang-sebagai-lembaga.md): a branch is its own institution, one account
-may belong to several, and the session records which one is open. Read the decisions in `docs/decisions/`
-before proposing anything that touches payments or WhatsApp.
+The parts are the backend (`apps/api`, Fastify and PostgreSQL), the worker (WhatsApp sending and
+scheduling), the web app (`apps/web`), the parent portal (`/w/:token`) and an end-to-end
+Playwright suite (`e2e/`, desktop and phone). Backend tests live in `tests/`. Multi-branch
+support follows [decision 0004](docs/decisions/0004-cabang-sebagai-lembaga.md): a branch is its own
+institution, one account may belong to several, and the session records which one is open. Read the
+decisions in `docs/decisions/` before proposing anything that touches payments or WhatsApp.
 
 Sign-in follows [decision 0005](docs/decisions/0005-better-auth-dan-google.md): Better Auth owns sessions,
 sign-in accounts and Google sign-in (`apps/api/src/better-auth.ts`); email and password, WhatsApp sign-in
 links, the demo and switching branch stay our own routes in `apps/api/src/routes/auth.ts`. 
-Deploying is described in [deploy/README.md](deploy/README.md) (the hosted service) and
-[docs/self-hosting.md](docs/self-hosting.md) (anyone else's). Back up the database before writing to it
-by hand.
+Deploying is described in [docs/self-hosting.md](docs/self-hosting.md) and
+[deploy/README.md](deploy/README.md). Back up the database before writing to it by hand.
 
 ## Finance page
 
 `/keuangan` (`packages/modules/src/keuangan.ts`) is tutoring-centre finance, not a
-bookkeeping app, by decision: no expenses, no ledger, no new
-tables, and nothing new for admins to type in. Every figure is derived from invoices,
+bookkeeping app. By design it has no expenses and no ledger, and nothing new for admins to type in. Every figure is derived from invoices,
 payments, packages, SPP enrollments and tutor fees. "Money left after tutor fees" is never
 called profit. Open an issue before proposing expense tracking.
 
@@ -41,13 +39,6 @@ Written in English, Conventional Commits:
 - Branches: `<type>/<short-slug>`
 
 The body carries the reason for the change.
-
-### Independent review comes before the push
-
-Every code change is reviewed by an independent agent (a subagent
-given the diff and the requirements rather than your conclusions) before the
-branch is pushed. Fix what holds up, then push, and say in the pull request what
-the review found.
 
 ## Language
 

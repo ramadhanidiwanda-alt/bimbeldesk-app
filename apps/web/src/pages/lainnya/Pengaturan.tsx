@@ -147,12 +147,12 @@ function Kredit() {
   return <Data hasil={info}>{k => <div className="grid gap-4">
     <div className="grid gap-3 sm:grid-cols-2">
       <Statistik ikon={Coins} label={x.saldo} nilai={x.saldoKet(k.saldo)} nada={k.saldo > 0 ? 'ok' : ''} redup={k.saldo <= 0} />
-      <div className="grid content-start gap-2 rounded-xl border bg-card p-3 shadow-xs md:p-4">
+      {k.gratis.batas > 0 && <div className="grid content-start gap-2 rounded-xl border bg-card p-3 shadow-xs md:p-4">
         <span className="text-xs font-medium text-muted-foreground md:text-sm">{x.gratis}</span>
         <span className="text-xl font-semibold tracking-tight tabular md:text-2xl">{x.gratisKet(k.gratis.sisa, k.gratis.batas)}</span>
         <BarSisa sisa={k.gratis.sisa} total={k.gratis.batas} />
         <span className="text-xs text-muted-foreground">{x.gratisReset}</span>
-      </div>
+      </div>}
     </div>
 
     <section className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs md:p-5" aria-labelledby="kredit-isi">
@@ -225,6 +225,7 @@ function PaketSaya() {
           {pakai && <Pakai label={x.bagian.muridAktif} n={pakai.muridAktif} batas={b.muridAktif} />}
           {pakai && <Pakai label={x.bagian.tim} n={pakai.tim} batas={b.tim} />}
           <Pakai label={x.bagian.lembaga} n={d.lembaga.dimiliki} batas={b.lembaga} />
+          <Pakai label={x.bagian.penyimpanan} n={d.penyimpananTerpakai} batas={b.penyimpanan} format={x.nilai.ukuran} />
           <div className="flex justify-between gap-3 text-sm"><dt className="text-muted-foreground">{x.bagian.waOtomatis}</dt>
             <dd className="font-medium">{b.waOtomatis ? x.nilai.termasuk : x.nilai.tidakTermasuk}</dd></div>
         </dl>
@@ -250,11 +251,11 @@ function PaketSaya() {
 }
 
 /** "12 of 15" with a bar when the plan caps it; the bare count when it does not. */
-function Pakai({ label, n, batas }: { label: string; n: number; batas: number | null }) {
+function Pakai({ label, n, batas, format }: { label: string; n: number; batas: number | null; /** e.g. bytes as MB or GB */ format?: (n: number) => string }) {
   const x = useT().langganan;
   return <div className="grid gap-1.5">
     <div className="flex justify-between gap-3 text-sm"><dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium tabular">{x.bagian.dariBatas(n, batas)}{batas === null && <span className="font-normal text-muted-foreground"> ({x.bagian.tanpaBatas})</span>}</dd></div>
+      <dd className="shrink-0 font-medium tabular">{format && batas !== null ? x.bagian.dari(format(n), format(batas)) : x.bagian.dariBatas(n, batas)}{batas === null && <span className="font-normal text-muted-foreground"> ({x.bagian.tanpaBatas})</span>}</dd></div>
     {batas !== null && <BarSisa sisa={Math.max(0, batas - n)} total={batas} />}
   </div>;
 }
